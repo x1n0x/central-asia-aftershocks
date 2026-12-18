@@ -148,9 +148,12 @@ let mapSeq, seqLayer, mapAlert, alertLayer;
 
 /* ---------- section 1: catalogue map ---------- */
 function tiles(map) {
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap contributors &copy; CARTO", subdomains: "abcd", maxZoom: 12
+  // Esri light grey canvas: free, no API key, attribution required
+  const esri = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+  L.tileLayer(esri + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    attribution: "Basemap &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors", maxZoom: 16
   }).addTo(map);
+  L.tileLayer(esri + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 }).addTo(map);
 }
 function cityIcon(filled) {
   return L.divIcon({ className: "", iconSize: [9, 9],
