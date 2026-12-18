@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прогноз афтершоков и адресное оповещение о землетрясениях в Центральной Азии: рабочее демо</title>
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-base="../">
+<header>
+  <p class="lang"><a href="../">English</a> &middot; <b>Русский</b></p>
+  <p class="kicker">Дипломный проект, рабочее демо</p>
+  <h1>Прогноз афтершоков и адресное оповещение о землетрясениях в Центральной Азии</h1>
+  <p class="byline">Владислав Карелин &middot; De Montfort University &middot; декабрь 2026</p>
+  <p class="lead">
+    22 января 2024 года в Уши (Синьцзян), примерно в 260&nbsp;км от Алматы, произошло землетрясение магнитудой 7,0.
+    Толчки ощущались по всему юго-востоку Казахстана, многие ночью выходили на мороз, а публичное оповещение критиковали
+    за то, что оно пришло поздно или не пришло вовсе.
+    Эта страница &mdash; небольшой и честный прототип двух вопросов, на которых построен мой проект:
+    <em>сколько афтершоков ждать дальше</em> и <em>кого на самом деле нужно предупреждать</em>.
+    Всё ниже считается прямо в браузере по открытому каталогу USGS.
+  </p>
+  <nav>
+    <a href="#catalogue">1. Каталог</a>
+    <a href="#forecast">2. Прогноз афтершоков</a>
+    <a href="#alerts">3. Адресное оповещение</a>
+    <a href="#method">4. Метод и ограничения</a>
+  </nav>
+</header>
+
+<main>
+<section id="catalogue">
+  <h2>1. Каталог</h2>
+  <p>
+    USGS ComCat, 37&ndash;48&deg;&nbsp;с.&nbsp;ш., 65&ndash;87&deg;&nbsp;в.&nbsp;д., магнитуда от 4,0,
+    декабрь 2000 &ndash; декабрь 2026: <strong id="n-events">&hellip;</strong> землетрясений.
+    Размер кружка соответствует магнитуде, цвет &mdash; глубине. Основная активность приходится на Памир и южный фронт
+    Тянь-Шаня; северный Тянь-Шань вокруг Бишкека и Алматы спокойнее, но именно он даёт события, важные для городов.
+  </p>
+  <div id="map-cat" class="map"></div>
+  <p class="caption">Рисунок 1. Эпицентры, M&nbsp;&ge;&nbsp;4. Глубина: <span class="sw" style="background:#2b2b2b"></span> 0&ndash;30&nbsp;км
+    <span class="sw" style="background:#7a7a7a"></span> 30&ndash;70&nbsp;км <span class="sw" style="background:#b8b8b8"></span> &gt;&nbsp;70&nbsp;км.
+    Красные квадраты &mdash; города из раздела 3.</p>
+  <table class="facts">
+    <tr><th>Магнитуда представительности, M<sub>c</sub></th><td>4,6</td><th>Доля афтершоков и форшоков (Гарднер&ndash;Кнопофф)</th><td>57%</td></tr>
+    <tr><th>b-value Гутенберга&ndash;Рихтера</th><td>1,44 &plusmn; 0,04<sup>*</sup></td><th>Крупнейшее событие</th><td>M7,2, Мургаб (Таджикистан), 7 дек. 2015</td></tr>
+  </table>
+  <p class="note"><sup>*</sup> Выше обычного b&nbsp;&asymp;&nbsp;1, скорее всего потому, что 92% магнитуд в каталоге &mdash; объёмно-волновые m<sub>b</sub>.
+    Полный анализ: <a href="../notebook/central_asia_seismicity.html">ноутбук (HTML)</a>,
+    <a href="../notebook/central_asia_seismicity.ipynb">.ipynb</a> (на английском).</p>
+</section>
+
+<section id="forecast">
+  <h2>2. Прогноз афтершоков в режиме реплея</h2>
+  <p>
+    Выберите сильное землетрясение и двигайте ползунок времени. В каждый момент страница использует <em>только уже
+    зарегистрированные афтершоки</em>, чтобы спрогнозировать следующее окно, а затем показывает, что произошло на самом деле.
+    Это псевдопроспективная проверка, принятая в оценке прогнозов (CSEP): заглядывать в будущее нельзя.
+  </p>
+  <p>Сравниваются два прогноза:</p>
+  <ul>
+    <li><strong>Общий</strong>: модель Reasenberg&ndash;Jones (1989) с фиксированными средними параметрами. Она знает только магнитуду главного толчка.</li>
+    <li><strong>Обновляемый</strong>: закон Омори&ndash;Утсу, который заново подгоняется методом максимального правдоподобия при каждом сдвиге ползунка и поэтому учится тому, насколько продуктивна и быстро затухает именно эта последовательность.</li>
+  </ul>
+
+  <div class="controls">
+    <label>Последовательность <select id="seq-select"></select></label>
+    <label>Окно прогноза
+      <select id="win-select">
+        <option value="1">следующие 24 часа</option>
+        <option value="7" selected>следующие 7 суток</option>
+        <option value="30">следующие 30 суток</option>
+      </select>
+    </label>
+    <button id="play" type="button" data-play="Пуск" data-pause="Пауза">Пуск</button>
+  </div>
+  <div class="controls slider-row">
+    <span>Время после главного толчка</span>
+    <input type="range" id="t-slider" min="0" max="1000" value="438">
+    <strong id="t-label">&hellip;</strong>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div id="map-seq" class="map small"></div>
+      <p class="caption">Рисунок 2. Афтершоки, зарегистрированные к текущему моменту (чёрные), и те, что произойдут в окне прогноза (красные кольца, раскрываются). Звезда &mdash; главный толчок.</p>
+    </div>
+    <div>
+      <svg id="chart" viewBox="0 0 460 330" role="img" aria-label="Накопленное число афтершоков, наблюдения и прогноз"></svg>
+      <p class="caption">Рисунок 3. Накопленное число афтершоков M&nbsp;&ge;&nbsp;4,6 на логарифмической оси времени. Вертикальная линия &mdash; &laquo;сейчас&raquo;; правее неё обновляемая модель &mdash; это прогноз, а не подгонка.</p>
+    </div>
+  </div>
+
+  <table class="results" id="fc-table">
+    <thead><tr><th></th><th>Общий (R&ndash;J 1989)</th><th>Обновляемый (Омори&ndash;Утсу, ММП)</th><th>Что произошло</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note" id="fc-note"></p>
+  <p class="note">Обратите внимание: в первые часы многие слабые афтершоки отсутствуют в каталоге (они теряются в коде главного толчка),
+    поэтому обновляемая модель склонна считать, что последовательность затухает быстрее, чем на самом деле. У общей модели обратная проблема
+    на поздних этапах: она не может знать, что конкретная последовательность необычно продуктивна или необычно спокойна.</p>
+</section>
+
+<section id="alerts">
+  <h2>3. Кого оповещать?</h2>
+  <p>
+    Распространённое правило &mdash; &laquo;оповестить всех в радиусе N&nbsp;км&raquo;. Оно простое, но сотрясения затухают неравномерно,
+    а радиус не отличает сильный неглубокий M7 от глубокого M5. Здесь проверяется альтернатива: прогнозировать интенсивность
+    сотрясений в каждом городе вместе с неопределённостью и оповещать только там, где вероятность ощутимых толчков достаточно высока.
+    Кликните на любой афтершок на карте в разделе 2, чтобы сделать его источником, или оставьте главный толчок.
+  </p>
+  <div class="controls">
+    <span id="src-label">&hellip;</span>
+  </div>
+  <div class="controls">
+    <label>Оповещать, если интенсивность достигает
+      <select id="mmi-thr">
+        <option value="3">III (ощущается в помещениях)</option>
+        <option value="4" selected>IV (ощущается многими, дребезжат окна)</option>
+        <option value="5">V (ощущается всеми, падают предметы)</option>
+        <option value="6">VI (лёгкие повреждения)</option>
+      </select>
+    </label>
+    <label>с вероятностью выше <input type="range" id="p-thr" min="10" max="90" step="5" value="50"> <strong id="p-label">50%</strong></label>
+    <label>Правило радиуса <input type="range" id="r-thr" min="100" max="800" step="25" value="400"> <strong id="r-label">400 км</strong></label>
+  </div>
+  <div class="grid2">
+    <div>
+      <div id="map-alert" class="map small"></div>
+      <p class="caption">Рисунок 4. Зоны прогнозной интенсивности (медиана, MMI от III до VII) и правило радиуса (пунктир). Квадраты &mdash; города; закрашены те, кого оповещает адресное правило.</p>
+    </div>
+    <div>
+      <table class="results" id="alert-summary"></table>
+      <div class="scroll">
+        <table class="results compact" id="alert-table">
+          <thead><tr><th>Город</th><th>Расстояние, км</th><th>Прогноз MMI</th><th>P(&ge; порога)</th><th>Адресно</th><th>Радиус</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="note">Население &mdash; округлённые цифры по городам, только для иллюстрации.</p>
+</section>
+
+<section id="method">
+  <h2>4. Метод и ограничения</h2>
+  <h3>Темп афтершоков</h3>
+  <p>Общая модель (Reasenberg &amp; Jones, 1989): темп афтершоков с магнитудой &ge;&nbsp;M через t суток после главного толчка магнитуды M<sub>m</sub></p>
+  <p class="eq">&lambda;(t, M) = 10<sup>a + b(M<sub>m</sub> &minus; M)</sup> (t + c)<sup>&minus;p</sup>, &nbsp; a = &minus;1,67, b = 0,91, c = 0,05, p = 1,08.</p>
+  <p>Обновляемая модель: &lambda;(t) = K (t + c)<sup>&minus;p</sup>, подгоняется к событиям M&nbsp;&ge;&nbsp;4,6 на интервале [0, t] методом максимального правдоподобия (Ogata, 1983);
+    c фиксирован на 0,05&nbsp;сут, p ищется в диапазоне 0,5&ndash;2,0. Если событий меньше пяти, используется общая модель.
+    Ожидаемое число событий в окне &mdash; интеграл от &lambda;; вероятность хотя бы одного события выше магнитуды X равна
+    1&nbsp;&minus;&nbsp;exp(&minus;N&middot;10<sup>&minus;b(X&minus;4,6)</sup>) при b&nbsp;=&nbsp;1.</p>
+  <h3>Интенсивность сотрясений</h3>
+  <p>Глобальное уравнение прогноза интенсивности Allen, Wald &amp; Worden (2012), гипоцентральная форма:</p>
+  <p class="eq">MMI = c<sub>0</sub> + c<sub>1</sub>M + c<sub>2</sub> ln&radic;(R<sub>hyp</sub><sup>2</sup> + [1 + c<sub>3</sub>e<sup>M&minus;5</sup>]<sup>2</sup>) + c<sub>4</sub> ln(R<sub>hyp</sub>/50)<sub>R&gt;50</sub>,
+    &nbsp; c = (2,085; 1,428; &minus;1,402; 0,078; &minus;0,209), &sigma; &asymp; 0,8.</p>
+  <p>P(MMI &ge; порога) считается в предположении нормальной ошибки с этим &sigma;.</p>
+  <h3>Чем это демо не является</h3>
+  <ul>
+    <li>Это не рабочая система оповещения. Пороги и численность населения условны.</li>
+    <li>USGS &mdash; глобальный каталог, здесь он полон только от M&nbsp;&asymp;&nbsp;4,6. Региональный каталог дал бы гораздо больше афтершоков и более надёжные оценки.</li>
+    <li>Уравнение интенсивности глобальное и не учитывает местные грунтовые условия (Алматы стоит на мощных осадочных отложениях).
+      В проекте это базовая линия, которую должна превзойти региональная модель: модель движения грунта с поправкой машинного обучения.</li>
+    <li>Закон Омори&ndash;Утсу не учитывает вторичное возбуждение. В проекте он заменяется моделью ETAS, которая сравнивается с ML-прогнозом по тестам CSEP.</li>
+  </ul>
+  <h3>Литература</h3>
+  <ol class="refs">
+    <li>Allen, T.I., Wald, D.J. &amp; Worden, C.B. (2012) Intensity attenuation for active crustal regions. <em>J. Seismology</em> 16, 409&ndash;433.</li>
+    <li>Gardner, J.K. &amp; Knopoff, L. (1974) Is the sequence of earthquakes in Southern California, with aftershocks removed, Poissonian? <em>BSSA</em> 64, 1363&ndash;1367.</li>
+    <li>Ogata, Y. (1983) Estimation of the parameters in the modified Omori formula for aftershock frequencies by the maximum likelihood procedure. <em>J. Phys. Earth</em> 31, 115&ndash;124.</li>
+    <li>Reasenberg, P.A. &amp; Jones, L.M. (1989) Earthquake hazard after a mainshock in California. <em>Science</em> 243, 1173&ndash;1176.</li>
+    <li>U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat).</li>
+  </ol>
+</section>
+</main>
+<footer>
+  <p>Данные: USGS ComCat. Подложка карты &copy; участники OpenStreetMap, &copy; CARTO. Код и ноутбук: <a href="https://github.com/x1n0x/central-asia-aftershocks">github.com/x1n0x/central-asia-aftershocks</a>.</p>
+</footer>
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

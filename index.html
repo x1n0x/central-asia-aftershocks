@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aftershock forecasting and targeted earthquake alerts in Central Asia: a working demo</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-base="">
+<header>
+  <p class="lang"><b>English</b> &middot; <a href="ru/">Русский</a></p>
+  <p class="kicker">Final-year project, working demo</p>
+  <h1>Aftershock forecasting and targeted earthquake alerts in Central Asia</h1>
+  <p class="byline">Vladislav Karelin &middot; De Montfort University &middot; December 2026</p>
+  <p class="lead">
+    On 22 January 2024 an M7.0 earthquake struck Wushi (Xinjiang), about 260&nbsp;km from Almaty.
+    The shaking was felt across south-east Kazakhstan, many people went out into the cold at night, and the public warning
+    was criticised for arriving late or not at all.
+    This page is a small, honest prototype of two questions behind my project:
+    <em>how many aftershocks should we expect next</em>, and <em>who actually needs to be warned</em>.
+    Everything below runs in your browser on the public USGS catalogue.
+  </p>
+  <nav>
+    <a href="#catalogue">1. Catalogue</a>
+    <a href="#forecast">2. Aftershock forecast</a>
+    <a href="#alerts">3. Targeted alerts</a>
+    <a href="#method">4. Method and limits</a>
+  </nav>
+</header>
+
+<main>
+<section id="catalogue">
+  <h2>1. The catalogue</h2>
+  <p>
+    USGS ComCat, 37&ndash;48&deg;&nbsp;N, 65&ndash;87&deg;&nbsp;E, magnitude 4.0 and above,
+    December 2000 to December 2026: <strong id="n-events">&hellip;</strong> earthquakes.
+    Circle size follows magnitude, colour follows depth. Most activity sits on the Pamir and the southern
+    Tien Shan front; the northern Tien Shan around Bishkek and Almaty is quieter but produces the events that matter for the cities.
+  </p>
+  <div id="map-cat" class="map"></div>
+  <p class="caption">Figure 1. Epicentres, M&nbsp;&ge;&nbsp;4. Depth: <span class="sw" style="background:#2b2b2b"></span> 0&ndash;30&nbsp;km
+    <span class="sw" style="background:#7a7a7a"></span> 30&ndash;70&nbsp;km <span class="sw" style="background:#b8b8b8"></span> &gt;&nbsp;70&nbsp;km.
+    Red squares are cities used in section 3.</p>
+  <table class="facts">
+    <tr><th>Magnitude of completeness, M<sub>c</sub></th><td>4.6</td><th>Share of aftershocks / foreshocks (Gardner&ndash;Knopoff)</th><td>57%</td></tr>
+    <tr><th>Gutenberg&ndash;Richter b-value</th><td>1.44 &plusmn; 0.04<sup>*</sup></td><th>Largest event</th><td>M7.2, Murghob (Tajikistan), 7 Dec 2015</td></tr>
+  </table>
+  <p class="note"><sup>*</sup> Higher than the usual b&nbsp;&asymp;&nbsp;1, most likely because 92% of magnitudes are body-wave m<sub>b</sub>.
+    Full analysis: <a href="notebook/central_asia_seismicity.html">notebook (HTML)</a>,
+    <a href="notebook/central_asia_seismicity.ipynb">.ipynb</a>.</p>
+</section>
+
+<section id="forecast">
+  <h2>2. Aftershock forecast, replayed</h2>
+  <p>
+    Pick a large earthquake and drag the time slider. At every moment the page uses <em>only the aftershocks
+    recorded so far</em> to forecast the next window, then reveals what actually happened.
+    This is the pseudo-prospective test used in forecast evaluation (CSEP): no peeking at the future.
+  </p>
+  <p>Two forecasts are compared:</p>
+  <ul>
+    <li><strong>Generic</strong>: the Reasenberg&ndash;Jones (1989) model with fixed average parameters. It knows only the mainshock magnitude.</li>
+    <li><strong>Updated</strong>: an Omori&ndash;Utsu law refitted by maximum likelihood every time the slider moves, so it learns how productive and how fast-decaying this particular sequence is.</li>
+  </ul>
+
+  <div class="controls">
+    <label>Sequence <select id="seq-select"></select></label>
+    <label>Forecast window
+      <select id="win-select">
+        <option value="1">next 24 hours</option>
+        <option value="7" selected>next 7 days</option>
+        <option value="30">next 30 days</option>
+      </select>
+    </label>
+    <button id="play" type="button">Play</button>
+  </div>
+  <div class="controls slider-row">
+    <span>Time since mainshock</span>
+    <input type="range" id="t-slider" min="0" max="1000" value="438">
+    <strong id="t-label">&hellip;</strong>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div id="map-seq" class="map small"></div>
+      <p class="caption">Figure 2. Aftershocks recorded up to the current moment (black) and those that occur inside the forecast window (red rings, revealed). Star: mainshock.</p>
+    </div>
+    <div>
+      <svg id="chart" viewBox="0 0 460 330" role="img" aria-label="Cumulative number of aftershocks, observed and forecast"></svg>
+      <p class="caption">Figure 3. Cumulative number of aftershocks M&nbsp;&ge;&nbsp;4.6 on a log time axis. The vertical line is &ldquo;now&rdquo;; to the right of it the updated model is a forecast, not a fit.</p>
+    </div>
+  </div>
+
+  <table class="results" id="fc-table">
+    <thead><tr><th></th><th>Generic (R&ndash;J 1989)</th><th>Updated (Omori&ndash;Utsu MLE)</th><th>What happened</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note" id="fc-note"></p>
+  <p class="note">Worth noticing: in the first hours many small aftershocks are missing from the catalogue (they are buried in the mainshock's
+    coda), so the updated fit tends to think the sequence is dying faster than it is. The generic model has the opposite problem later on:
+    it cannot know that a given sequence is unusually productive or unusually quiet.</p>
+</section>
+
+<section id="alerts">
+  <h2>3. Who should get the alert?</h2>
+  <p>
+    A common rule is &ldquo;alert everyone within some radius&rdquo;. It is simple, but shaking does not fall off evenly and a
+    radius cannot tell a strong shallow M7 from a deep M5. The alternative tested here: predict the shaking intensity at each city,
+    with its uncertainty, and alert only where the probability of noticeable shaking is high enough.
+    Click any aftershock on the map in section 2 to use it as the source, or keep the mainshock.
+  </p>
+  <div class="controls">
+    <span id="src-label">&hellip;</span>
+  </div>
+  <div class="controls">
+    <label>Alert when intensity reaches
+      <select id="mmi-thr">
+        <option value="3">III (felt indoors)</option>
+        <option value="4" selected>IV (widely felt, windows rattle)</option>
+        <option value="5">V (felt by all, some objects fall)</option>
+        <option value="6">VI (slight damage)</option>
+      </select>
+    </label>
+    <label>with probability above <input type="range" id="p-thr" min="10" max="90" step="5" value="50"> <strong id="p-label">50%</strong></label>
+    <label>Radius rule <input type="range" id="r-thr" min="100" max="800" step="25" value="400"> <strong id="r-label">400 km</strong></label>
+  </div>
+  <div class="grid2">
+    <div>
+      <div id="map-alert" class="map small"></div>
+      <p class="caption">Figure 4. Predicted intensity zones (median, MMI III to VII) and the radius rule (dashed). Squares: cities; filled squares are the ones the targeted rule alerts.</p>
+    </div>
+    <div>
+      <table class="results" id="alert-summary"></table>
+      <div class="scroll">
+        <table class="results compact" id="alert-table">
+          <thead><tr><th>City</th><th>Distance, km</th><th>Predicted MMI</th><th>P(&ge; threshold)</th><th>Targeted</th><th>Radius</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="note">Populations are rounded urban figures, for illustration only.</p>
+</section>
+
+<section id="method">
+  <h2>4. Method and limits</h2>
+  <h3>Aftershock rate</h3>
+  <p>Generic model (Reasenberg &amp; Jones, 1989): rate of aftershocks with magnitude &ge;&nbsp;M at time t days after a mainshock of magnitude M<sub>m</sub></p>
+  <p class="eq">&lambda;(t, M) = 10<sup>a + b(M<sub>m</sub> &minus; M)</sup> (t + c)<sup>&minus;p</sup>, &nbsp; a = &minus;1.67, b = 0.91, c = 0.05, p = 1.08.</p>
+  <p>Updated model: &lambda;(t) = K (t + c)<sup>&minus;p</sup> fitted to the events M&nbsp;&ge;&nbsp;4.6 observed in [0, t] by maximum likelihood (Ogata, 1983),
+    with c fixed at 0.05&nbsp;days and p searched in 0.5&ndash;2.0. With fewer than five events it falls back to the generic model.
+    Expected count in the window is the integral of &lambda;; the chance of at least one event above magnitude X is
+    1&nbsp;&minus;&nbsp;exp(&minus;N&middot;10<sup>&minus;b(X&minus;4.6)</sup>) with b&nbsp;=&nbsp;1.</p>
+  <h3>Shaking intensity</h3>
+  <p>Global intensity prediction equation of Allen, Wald &amp; Worden (2012), hypocentral form:</p>
+  <p class="eq">MMI = c<sub>0</sub> + c<sub>1</sub>M + c<sub>2</sub> ln&radic;(R<sub>hyp</sub><sup>2</sup> + [1 + c<sub>3</sub>e<sup>M&minus;5</sup>]<sup>2</sup>) + c<sub>4</sub> ln(R<sub>hyp</sub>/50)<sub>R&gt;50</sub>,
+    &nbsp; c = (2.085, 1.428, &minus;1.402, 0.078, &minus;0.209), &sigma; &asymp; 0.8.</p>
+  <p>P(MMI &ge; threshold) assumes a normal error with that &sigma;.</p>
+  <h3>What this demo is not</h3>
+  <ul>
+    <li>It is not an operational system. Thresholds and population numbers are illustrative.</li>
+    <li>USGS is a global catalogue, complete only from M&nbsp;&asymp;&nbsp;4.6 here. A regional catalogue would give many more aftershocks and better fits.</li>
+    <li>The intensity equation is global and does not include local site effects (Almaty sits on thick sediments).
+      In the project it is the baseline that a regional model, a ground-motion model with a machine-learning residual term, has to beat.</li>
+    <li>Omori&ndash;Utsu ignores secondary triggering. The project replaces it with ETAS and compares ETAS with an ML forecaster using CSEP tests.</li>
+  </ul>
+  <h3>References</h3>
+  <ol class="refs">
+    <li>Allen, T.I., Wald, D.J. &amp; Worden, C.B. (2012) Intensity attenuation for active crustal regions. <em>J. Seismology</em> 16, 409&ndash;433.</li>
+    <li>Gardner, J.K. &amp; Knopoff, L. (1974) Is the sequence of earthquakes in Southern California, with aftershocks removed, Poissonian? <em>BSSA</em> 64, 1363&ndash;1367.</li>
+    <li>Ogata, Y. (1983) Estimation of the parameters in the modified Omori formula for aftershock frequencies by the maximum likelihood procedure. <em>J. Phys. Earth</em> 31, 115&ndash;124.</li>
+    <li>Reasenberg, P.A. &amp; Jones, L.M. (1989) Earthquake hazard after a mainshock in California. <em>Science</em> 243, 1173&ndash;1176.</li>
+    <li>U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat).</li>
+  </ol>
+</section>
+</main>
+<footer>
+  <p>Data: USGS ComCat. Map tiles &copy; OpenStreetMap contributors, &copy; CARTO. Code and notebook: <a href="https://github.com/x1n0x/central-asia-aftershocks">github.com/x1n0x/central-asia-aftershocks</a>.</p>
+</footer>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

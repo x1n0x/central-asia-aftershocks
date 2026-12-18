@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Aftershock forecasting and targeted earthquake alerts in Central Asia: an interactive demo"
+authors:
+  - family-names: Karelin
+    given-names: Vladislav
+    affiliation: De Montfort University
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/x1n0x/central-asia-aftershocks"
+url: "https://x1n0x.github.io/central-asia-aftershocks/"
+keywords:
+  - seismology
+  - aftershock forecasting
+  - Omori-Utsu
+  - earthquake early warning
+  - Central Asia
+  - Tien Shan
