@@ -54,3 +54,4 @@ footer { padding: 20px 22px 50px; color: var(--mute); font-size: .82rem; }
 .lang a { color: var(--ink); }
 .map-hint { background: rgba(255,255,255,.85); padding: 2px 6px; font: 11px system-ui, sans-serif; color: #444; border: 1px solid #ccc; }
 .wheel-on .map-hint { display: none; }
+.leaflet-container:focus, .leaflet-container:focus-visible { outline: 1px solid #888; outline-offset: -1px; }
