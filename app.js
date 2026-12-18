@@ -29,7 +29,7 @@ const T = {
     source: "Source:", targeted: "Targeted rule", radius: "Radius rule", citiesAlerted: "Cities alerted", peopleAlerted: "People alerted (approx.)",
     over: (r) => `Radius alerts where shaking ≥ ${r} is unlikely`, missed: (r) => `Missed by radius although likely ≥ ${r}`,
     cities: "cities", none: "none", alert: "alert", mainshockTip: "Mainshock", loadErr: "Could not load data:",
-    mil: " M", th: " k"
+    mil: " M", th: " k", wheelHint: "Click the map to zoom with the mouse wheel"
   },
   ru: {
     min: "мин", h: "ч", days: "сут", depth: "глубина", km: "км",
@@ -48,7 +48,7 @@ const T = {
     source: "Источник:", targeted: "Адресное правило", radius: "Правило радиуса", citiesAlerted: "Оповещено городов", peopleAlerted: "Оповещено людей (прибл.)",
     over: (r) => `Оповещены радиусом, хотя тряска ≥ ${r} маловероятна`, missed: (r) => `Пропущены радиусом, хотя ≥ ${r} вероятна`,
     cities: "гор.", none: "нет", alert: "да", mainshockTip: "Главный толчок", loadErr: "Не удалось загрузить данные:",
-    mil: " млн", th: " тыс."
+    mil: " млн", th: " тыс.", wheelHint: "Кликните по карте, чтобы масштабировать колесом"
   }
 }[LANG];
 const CITY_RU = { "Almaty": "Алматы", "Bishkek": "Бишкек", "Tashkent": "Ташкент", "Dushanbe": "Душанбе", "Shymkent": "Шымкент", "Taraz": "Тараз",
@@ -75,7 +75,7 @@ const $ = (id) => document.getElementById(id);
 const dec = (x) => LANG === "ru" ? String(x).replace(".", ",") : String(x);
 const fmt = (x, d = 1) => Number.isFinite(x) ? dec(x.toFixed(d)) : "–";
 const pct = (x) => x < 0.005 ? "<1%" : x > 0.995 ? ">99%" : Math.round(100 * x) + "%";
-const people = (n) => n >= 1e6 ? dec((n / 1e6).toFixed(1)) + T.mil : Math.round(n / 1e3) + T.th;
+const people = (n) => n === 0 ? "0" : n >= 1e6 ? dec((n / 1e6).toFixed(1)) + T.mil : Math.round(n / 1e3) + T.th;
 
 function haversine(lat1, lon1, lat2, lon2) {
   const r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
@@ -147,7 +147,16 @@ let source = null;
 let mapSeq, seqLayer, mapAlert, alertLayer;
 
 /* ---------- section 1: catalogue map ---------- */
+function wheelOnClick(map) {
+  // Wheel zoom only after the reader clicks the map, so scrolling the page never gets stuck on it
+  const hint = L.control({ position: "bottomleft" });
+  hint.onAdd = () => { const d = L.DomUtil.create("div", "map-hint"); d.textContent = T.wheelHint; return d; };
+  hint.addTo(map);
+  map.on("click focus", () => { map.scrollWheelZoom.enable(); map.getContainer().classList.add("wheel-on"); });
+  map.on("mouseout blur", () => { map.scrollWheelZoom.disable(); map.getContainer().classList.remove("wheel-on"); });
+}
 function tiles(map) {
+  wheelOnClick(map);
   // Esri light grey canvas: free, no API key, attribution required
   const esri = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
   L.tileLayer(esri + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
