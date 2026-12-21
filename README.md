@@ -35,7 +35,7 @@ the space in between: forecast the aftershock rate, predict shaking per location
 
 ## Key results (USGS, 37–48° N, 65–87° E, M ≥ 4, Dec 2000 – Dec 2026, 4,576 events)
 
-- **Completeness.** M<sub>c</sub> = 4.6; *b* = 1.44 ± 0.04. The high *b* most likely reflects the magnitude scale (92 % body-wave m<sub>b</sub>), not tectonics.
+- **Completeness.** M<sub>c</sub> = 4.6; *b* = 1.44 ± 0.04. The high *b* comes from mixing magnitude scales (92 % body-wave m<sub>b</sub>); with direct M<sub>w</sub> *b* = 1.02 ± 0.06, see [`catalogue/`](catalogue/).
 - **Clustering.** 57 % of events fall inside Gardner–Knopoff windows of larger events, an upper bound given dense clusters in the Pamir.
 - **Wushi 2024.** 45 aftershocks M ≥ 4.6 within 71 km in the first year; Omori *p* ≈ 1.1; largest aftershock M5.8, i.e. Båth's ΔM = 1.2.
 - **Forecasting.** One day after the mainshock, the updated model forecast 4.8 events for the next week (90 % range 2–9) and 9 occurred; the generic model forecast 6.1. In the first hours the updated fit is biased by missing small aftershocks, which is visible in the replay.
@@ -54,6 +54,7 @@ notebook/
   central_asia_seismicity.ipynb        exploratory analysis (Python)
   central_asia_seismicity.html         the same notebook with outputs
 scripts/prepare_data.py        CSV → JSON for the page
+catalogue/                     ISC vs ComCat comparison and homogenisation to Mw (notebook, data, figures)
 docs/img/                      figures used in this README
 ```
 
@@ -78,6 +79,10 @@ The catalogue can be re-downloaded from the [USGS search page](https://earthquak
 - The intensity equation is global and ignores site effects (Almaty lies on thick sediments).
 - Omori–Utsu ignores secondary triggering.
 
+## Catalogue homogenisation
+
+[`catalogue/`](catalogue/) compares the ISC Bulletin (85,963 events, 47 agencies) with ComCat for 35–50° N, 60–90° E, converts m<sub>b</sub>, M<sub>S</sub> and regional m<sub>pv</sub> to M<sub>w</sub> by orthogonal regression against ISC-GEM/GCMT, and shows that *b* ≈ 1.44 in ComCat is an artefact of mixing m<sub>b</sub> and M<sub>w</sub>.
+
 ## Next steps in the project
 
 1. Fit ETAS on a regional catalogue and compare it with a machine-learning forecaster using CSEP tests (number, likelihood, spatial, information gain).
@@ -96,4 +101,5 @@ The catalogue can be re-downloaded from the [USGS search page](https://earthquak
 ## Author
 
 Vladislav Karelin, De Montfort University.
+Methodological consultation: National Scientific Center for Seismological Observations and Research (Almaty).
 If you use this work, please cite it via [`CITATION.cff`](CITATION.cff).

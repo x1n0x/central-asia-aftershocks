@@ -1,0 +1,134 @@
+{
+ "isc_events": 85963,
+ "comcat_events": 10793,
+ "agencies": 47,
+ "comcat_matched_pct": 98.9,
+ "relations": {
+  "ISC:mb": {
+   "a": -1.283,
+   "b": 1.248,
+   "sigma": 0.236,
+   "n": 399.0
+  },
+  "ISC:MS": {
+   "a": 1.506,
+   "b": 0.75,
+   "sigma": 0.101,
+   "n": 129.0
+  },
+  "NEIC:mb": {
+   "a": -1.063,
+   "b": 1.203,
+   "sigma": 0.23,
+   "n": 447.0
+  },
+  "IDC:mb": {
+   "a": -5.895,
+   "b": 2.198,
+   "sigma": 0.416,
+   "n": 190.0
+  },
+  "MOS:mb": {
+   "a": -0.548,
+   "b": 1.091,
+   "sigma": 0.248,
+   "n": 495.0
+  },
+  "MOS:MS": {
+   "a": 1.246,
+   "b": 0.813,
+   "sigma": 0.248,
+   "n": 147.0
+  },
+  "BJI:mb": {
+   "a": -2.815,
+   "b": 1.562,
+   "sigma": 0.312,
+   "n": 300.0
+  },
+  "BJI:Ms": {
+   "a": 1.156,
+   "b": 0.779,
+   "sigma": 0.138,
+   "n": 218.0
+  },
+  "BJI:ML": {
+   "a": 0.423,
+   "b": 0.891,
+   "sigma": 0.213,
+   "n": 264.0
+  },
+  "IDC:MS": {
+   "a": 1.802,
+   "b": 0.733,
+   "sigma": 0.221,
+   "n": 92.0
+  },
+  "NNC:mpv": {
+   "a": 0.765,
+   "b": 0.809,
+   "sigma": 0.304,
+   "n": 423.0
+  },
+  "NNC:mb": {
+   "a": 0.231,
+   "b": 0.912,
+   "sigma": 0.369,
+   "n": 343.0
+  },
+  "KRNET:mb": {
+   "a": 0.621,
+   "b": 0.832,
+   "sigma": 0.258,
+   "n": 77.0
+  },
+  "SOME:MS": {
+   "a": 0.238,
+   "b": 0.96,
+   "sigma": 0.221,
+   "n": 62.0
+  }
+ },
+ "b_values": {
+  "ComCat as published, Mc by MAXC": {
+   "Mc_used": 4.5,
+   "b": 1.41,
+   "sb_boot": 0.03,
+   "n_above": 3366
+  },
+  "ComCat as published, Mc = 5.3 (Mw-dominated)": {
+   "Mc_used": 5.3,
+   "b": 1.0,
+   "sb_boot": 0.07,
+   "n_above": 245
+  },
+  "ISC mb (raw)": {
+   "Mc_used": 4.3,
+   "b": 1.15,
+   "sb_boot": 0.02,
+   "n_above": 3284
+  },
+  "NNC mpv (raw)": {
+   "Mc_used": 3.8,
+   "b": 0.88,
+   "sb_boot": 0.01,
+   "n_above": 15245
+  },
+  "direct Mw only": {
+   "Mc_used": 5.3,
+   "b": 1.02,
+   "sb_boot": 0.06,
+   "n_above": 260
+  },
+  "ISC homogenised Mw v0, Mc = 5.0 (calibrated range)": {
+   "Mc_used": 5.0,
+   "b": 1.35,
+   "sb_boot": 0.05,
+   "n_above": 952
+  }
+ },
+ "mc_space_range": [
+  3.2,
+  4.6000000000000005
+ ]
+}
