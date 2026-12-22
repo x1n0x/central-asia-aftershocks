@@ -39,7 +39,7 @@ the space in between: forecast the aftershock rate, predict shaking per location
 - **Clustering.** 57 % of events fall inside Gardner–Knopoff windows of larger events, an upper bound given dense clusters in the Pamir.
 - **Wushi 2024.** 45 aftershocks M ≥ 4.6 within 71 km in the first year; Omori *p* ≈ 1.1; largest aftershock M5.8, i.e. Båth's ΔM = 1.2.
 - **Forecasting.** One day after the mainshock, the updated model forecast 4.8 events for the next week (90 % range 2–9) and 9 occurred; the generic model forecast 6.1. In the first hours the updated fit is biased by missing small aftershocks, which is visible in the replay.
-- **Alerting.** For Wushi 2024 with a threshold of intensity IV at 50 % probability, the targeted rule alerts 9 cities (≈ 4.0 M people); a 400 km radius alerts 12 (≈ 6.1 M), including three cities where shaking at that level is unlikely.
+- **Alerting.** For Wushi 2024 with a threshold of intensity IV at 50 % probability, the targeted rule alerts 16 cities (≈ 7.1 M people); a 400 km radius alerts 12 (≈ 6.1 M) and misses four where shaking at that level is more likely than not (all beyond 400 km, where the equation is an extrapolation). At intensity V the targeted rule alerts 5 cities (≈ 760 k), and the radius alerts seven more (≈ 5.3 M) where it is unlikely.
 
 ## Repository structure
 
