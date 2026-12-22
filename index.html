@@ -156,9 +156,9 @@
     1&nbsp;&minus;&nbsp;exp(&minus;N&middot;10<sup>&minus;b(X&minus;4.6)</sup>) with b&nbsp;=&nbsp;1.</p>
   <h3>Shaking intensity</h3>
   <p>Global intensity prediction equation of Allen, Wald &amp; Worden (2012), hypocentral form:</p>
-  <p class="eq">MMI = c<sub>0</sub> + c<sub>1</sub>M + c<sub>2</sub> ln&radic;(R<sub>hyp</sub><sup>2</sup> + [1 + c<sub>3</sub>e<sup>M&minus;5</sup>]<sup>2</sup>) + c<sub>4</sub> ln(R<sub>hyp</sub>/50)<sub>R&gt;50</sub>,
-    &nbsp; c = (2.085, 1.428, &minus;1.402, 0.078, &minus;0.209), &sigma; &asymp; 0.8.</p>
-  <p>P(MMI &ge; threshold) assumes a normal error with that &sigma;.</p>
+  <p class="eq">MMI = c<sub>0</sub> + c<sub>1</sub>M + c<sub>2</sub> ln&radic;(R<sub>hyp</sub><sup>2</sup> + [m<sub>1</sub> + m<sub>2</sub>e<sup>M&minus;5</sup>]<sup>2</sup>) + c<sub>4</sub> ln(R<sub>hyp</sub>/50)<sub>R&gt;50</sub>,<br>
+    c<sub>0</sub> = 2.085, c<sub>1</sub> = 1.428, c<sub>2</sub> = &minus;1.402, c<sub>4</sub> = 0.078, m<sub>1</sub> = &minus;0.209, m<sub>2</sub> = 2.042, &sigma; &asymp; 0.8.</p>
+  <p>P(MMI &ge; threshold) assumes a normal error with that &sigma;. The equation was derived for distances up to 300&nbsp;km; values for cities further away are an extrapolation.</p>
   <h3>What this demo is not</h3>
   <ul>
     <li>It is not an operational system. Thresholds and population numbers are illustrative.</li>
@@ -181,6 +181,6 @@
   <p>Data: USGS ComCat. Basemap &copy; Esri, HERE, Garmin, OpenStreetMap contributors. Code and notebook: <a href="https://github.com/x1n0x/central-asia-aftershocks">github.com/x1n0x/central-asia-aftershocks</a>.</p>
 </footer>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

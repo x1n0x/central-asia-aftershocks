@@ -7,7 +7,7 @@ const B_VALUE = 1.0;       // b-value used to turn counts into probabilities
 const RJ = { a: -1.67, b: 0.91, c: 0.05, p: 1.08 };   // Reasenberg & Jones (1989) generic
 const C_FIX = 0.05;        // c (days) for the updated Omori-Utsu fit
 const T_MIN = 0.01, T_MAX = 365;
-const AWW = { c0: 2.085, c1: 1.428, c2: -1.402, c3: 0.078, c4: -0.209, sigma: 0.8 };
+const AWW = { c0: 2.085, c1: 1.428, c2: -1.402, c4: 0.078, m1: -0.209, m2: 2.042, sigma: 0.8 };   // Allen et al. (2012), hypocentral form
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 const LANG = document.documentElement.lang === "ru" ? "ru" : "en";
 const BASE = document.body.dataset.base || "";
@@ -129,7 +129,7 @@ const probAtLeastOne = (n, m) => 1 - Math.exp(-n * Math.pow(10, -B_VALUE * (m - 
 /* ---------- intensity model ---------- */
 function mmiAt(mag, rhyp) {
   const r = Math.max(rhyp, 1);
-  let m = AWW.c0 + AWW.c1 * mag + AWW.c2 * Math.log(Math.sqrt(r * r + (1 + AWW.c3 * Math.exp(mag - 5)) ** 2));
+  let m = AWW.c0 + AWW.c1 * mag + AWW.c2 * Math.log(Math.sqrt(r * r + (AWW.m1 + AWW.m2 * Math.exp(mag - 5)) ** 2));
   if (r > 50) m += AWW.c4 * Math.log(r / 50);
   return m;
 }
