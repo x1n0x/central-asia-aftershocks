@@ -38,3 +38,6 @@ if __name__ == '__main__':
              maxlongitude=90, orderby='time-asc')
     get(fdsn + urllib.parse.urlencode({**q, 'minmagnitude': 2.5}), pathlib.Path('data/comcat.csv'))
     get(fdsn + urllib.parse.urlencode({**q, 'catalog': 'iscgem'}), pathlib.Path('data/iscgem_comcat.csv'))
+    # worldwide M >= 5.8, to flag regional magnitudes measured shortly after a large distant earthquake
+    get(fdsn + urllib.parse.urlencode(dict(format='csv', starttime='2000-01-01', minmagnitude=5.8, orderby='time-asc')),
+        pathlib.Path('data/comcat_global_m58.csv'))

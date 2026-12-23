@@ -3,7 +3,7 @@
  "comcat_events": 10793,
  "agencies": 47,
  "comcat_matched_pct": 98.9,
- "relations": {
+ "relations_v0": {
   "ISC:mb": {
    "a": -1.283,
    "b": 1.248,
@@ -89,6 +89,110 @@
    "n": 62.0
   }
  },
+ "relations_v1": {
+  "ISC:mb crust": {
+   "a": -1.211,
+   "b": 1.236,
+   "sigma": 0.239,
+   "n": 259.0
+  },
+  "ISC:MS crust": {
+   "a": 1.506,
+   "b": 0.75,
+   "sigma": 0.101,
+   "n": 129.0
+  },
+  "NEIC:mb crust": {
+   "a": -0.852,
+   "b": 1.163,
+   "sigma": 0.228,
+   "n": 296.0
+  },
+  "MOS:mb crust": {
+   "a": -0.108,
+   "b": 1.01,
+   "sigma": 0.231,
+   "n": 345.0
+  },
+  "MOS:MS crust": {
+   "a": 1.394,
+   "b": 0.771,
+   "sigma": 0.127,
+   "n": 128.0
+  },
+  "BJI:Ms crust": {
+   "a": 1.196,
+   "b": 0.77,
+   "sigma": 0.123,
+   "n": 212.0
+  },
+  "BJI:ML crust": {
+   "a": 0.421,
+   "b": 0.892,
+   "sigma": 0.214,
+   "n": 263.0
+  },
+  "IDC:MS crust": {
+   "a": 1.721,
+   "b": 0.737,
+   "sigma": 0.155,
+   "n": 81.0
+  },
+  "NNC:mpv crust": {
+   "a": 0.215,
+   "b": 0.925,
+   "sigma": 0.287,
+   "n": 281.0
+  },
+  "NNC:mb crust": {
+   "a": 0.421,
+   "b": 0.868,
+   "sigma": 0.294,
+   "n": 255.0
+  },
+  "KRNET:mb crust": {
+   "a": 0.604,
+   "b": 0.835,
+   "sigma": 0.26,
+   "n": 76.0
+  },
+  "SOME:MS crust": {
+   "a": 0.358,
+   "b": 0.935,
+   "sigma": 0.195,
+   "n": 57.0
+  },
+  "ISC:mb deep": {
+   "a": -1.416,
+   "b": 1.271,
+   "sigma": 0.232,
+   "n": 140.0
+  },
+  "NEIC:mb deep": {
+   "a": -1.346,
+   "b": 1.257,
+   "sigma": 0.229,
+   "n": 151.0
+  },
+  "MOS:mb deep": {
+   "a": -1.401,
+   "b": 1.243,
+   "sigma": 0.276,
+   "n": 150.0
+  },
+  "BJI:mb deep": {
+   "a": -1.999,
+   "b": 1.391,
+   "sigma": 0.269,
+   "n": 132.0
+  },
+  "NNC:mpv deep": {
+   "a": 0.254,
+   "b": 0.862,
+   "sigma": 0.272,
+   "n": 142.0
+  }
+ },
  "b_values": {
   "ComCat as published, Mc by MAXC": {
    "Mc_used": 4.5,
@@ -125,6 +229,18 @@
    "b": 1.35,
    "sb_boot": 0.05,
    "n_above": 952
+  },
+  "ISC homogenised Mw v1, Mc = 5.0 (calibrated range)": {
+   "Mc_used": 5.0,
+   "b": 1.16,
+   "sb_boot": 0.04,
+   "n_above": 756
+  },
+  "ISC homogenised Mw v1, crustal only, Mc = 5.0": {
+   "Mc_used": 5.0,
+   "b": 1.26,
+   "sb_boot": 0.06,
+   "n_above": 533
   }
  },
  "mc_space_range": [
