@@ -107,9 +107,11 @@
 <section id="alerts">
   <h2>3. Who should get the alert?</h2>
   <p>
-    A common rule is &ldquo;alert everyone within some radius&rdquo;. It is simple, but shaking does not fall off evenly and a
+    A common rule is &ldquo;alert everyone within some radius&rdquo;. It is simple, but a fixed
     radius cannot tell a strong shallow M7 from a deep M5. The alternative tested here: predict the shaking intensity at each city,
     with its uncertainty, and alert only where the probability of noticeable shaking is high enough.
+    For a single earthquake this is still a circle, because the equation depends only on distance; the difference is that its size
+    follows from the magnitude, the depth and the chosen probability.
     Click any aftershock on the map in section 2 to use it as the source, or keep the mainshock.
   </p>
   <div class="controls">
@@ -158,7 +160,7 @@
   <p>Global intensity prediction equation of Allen, Wald &amp; Worden (2012), hypocentral form:</p>
   <p class="eq">MMI = c<sub>0</sub> + c<sub>1</sub>M + c<sub>2</sub> ln&radic;(R<sub>hyp</sub><sup>2</sup> + [m<sub>1</sub> + m<sub>2</sub>e<sup>M&minus;5</sup>]<sup>2</sup>) + c<sub>4</sub> ln(R<sub>hyp</sub>/50)<sub>R&gt;50</sub>,<br>
     c<sub>0</sub> = 2.085, c<sub>1</sub> = 1.428, c<sub>2</sub> = &minus;1.402, c<sub>4</sub> = 0.078, m<sub>1</sub> = &minus;0.209, m<sub>2</sub> = 2.042, &sigma; &asymp; 0.8.</p>
-  <p>P(MMI &ge; threshold) assumes a normal error with that &sigma;. The equation was derived for distances up to 300&nbsp;km; values for cities further away are an extrapolation.</p>
+  <p>P(MMI &ge; threshold) assumes a normal error with that &sigma;. The equation was derived for M<sub>w</sub>&nbsp;5.0&ndash;7.9 and distances up to 300&nbsp;km; values for cities further away, or for weaker aftershocks chosen as the source, are an extrapolation.</p>
   <h3>What this demo is not</h3>
   <ul>
     <li>It is not an operational system. Thresholds and population numbers are illustrative.</li>

@@ -76,7 +76,8 @@ The catalogue can be re-downloaded from the [USGS search page](https://earthquak
 
 - This is a demonstration, not an operational warning system. Thresholds and city populations are illustrative.
 - USGS ComCat is a global catalogue and is complete here only from about M 4.6; magnitudes are not homogenised to M<sub>w</sub>.
-- The intensity equation is global and ignores site effects (Almaty lies on thick sediments).
+- The intensity equation is global and ignores site effects (Almaty lies on thick sediments). It was derived for M<sub>w</sub> 5.0–7.9 and distances up to 300 km; anything outside is an extrapolation.
+- The targeted rule is compared with a *fixed* radius. For a single earthquake it is itself a circle, whose size follows from magnitude, depth and the chosen probability, so no advantage over a magnitude-dependent radius is claimed.
 - Omori–Utsu ignores secondary triggering.
 
 ## Catalogue homogenisation
