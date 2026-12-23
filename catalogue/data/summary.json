@@ -232,19 +232,19 @@
   },
   "ISC homogenised Mw v1, Mc = 5.0 (calibrated range)": {
    "Mc_used": 5.0,
-   "b": 1.13,
+   "b": 1.16,
    "sb_boot": 0.04,
-   "n_above": 744
+   "n_above": 756
   },
   "ISC homogenised Mw v1, crustal only, Mc = 5.0": {
    "Mc_used": 5.0,
-   "b": 1.22,
-   "sb_boot": 0.05,
-   "n_above": 521
+   "b": 1.26,
+   "sb_boot": 0.06,
+   "n_above": 533
   }
  },
  "mc_space_range": [
   3.2,
-  4.5
+  4.6000000000000005
  ]
 }
